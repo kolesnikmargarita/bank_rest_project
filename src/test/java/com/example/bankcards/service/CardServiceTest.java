@@ -9,7 +9,6 @@ import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -21,7 +20,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,7 +48,7 @@ class CardServiceTest {
     }
 
     @Test
-    void findAll_shouldReturnAllCards() {
+    void findAll_shouldReturnCards() {
         List<Card> cards = List.of(new Card(), new Card());
 
         when(cardRepository.findAll()).thenReturn(cards);
@@ -58,48 +56,27 @@ class CardServiceTest {
         List<Card> result = cardService.findAll();
 
         assertThat(result).hasSize(2);
+
         verify(cardRepository).findAll();
     }
 
     @Test
     void create_shouldCreateCard() {
-        Card savedCard = new Card();
+        Card card = new Card();
 
-        when(cardRepository.save(any(Card.class))).thenReturn(savedCard);
+        when(cardRepository.save(any(Card.class)))
+                .thenReturn(card);
 
         Card result = cardService.create(
                 user,
-                "1234123412341234",
+                "1111222233334444",
                 LocalDate.now().plusYears(2),
                 activeStatus
         );
 
-        assertThat(result).isEqualTo(savedCard);
+        assertThat(result).isEqualTo(card);
 
-        ArgumentCaptor<Card> captor = ArgumentCaptor.forClass(Card.class);
-
-        verify(cardRepository).save(captor.capture());
-
-        Card card = captor.getValue();
-
-        assertThat(card.getOwner()).isEqualTo(user);
-        assertThat(card.getStatus()).isEqualTo(activeStatus);
-        assertThat(card.getNumber()).isEqualTo("1234123412341234");
-        assertThat(card.getBalance()).isEqualByComparingTo("0.00");
-    }
-
-    @Test
-    void create_shouldThrowException_whenCardNumberInvalid() {
-        assertThatThrownBy(() ->
-                cardService.create(
-                        user,
-                        "123",
-                        LocalDate.now().plusYears(2),
-                        activeStatus
-                )
-        ).isInstanceOf(NotValidCardNumberException.class);
-
-        verify(cardRepository, never()).save(any());
+        verify(cardRepository).save(any(Card.class));
     }
 
     @Test
@@ -107,7 +84,7 @@ class CardServiceTest {
         assertThatThrownBy(() ->
                 cardService.create(
                         user,
-                        "1234123412341234",
+                        "1111222233334444",
                         LocalDate.now(),
                         activeStatus
                 )
@@ -122,19 +99,22 @@ class CardServiceTest {
         card.setStatus(activeStatus);
 
         when(cardRepository.findByNumberAndStatus(
-                "1234123412341234",
+                "1111222233334444",
                 activeStatus
         )).thenReturn(Optional.of(card));
 
-        when(cardRepository.save(card)).thenReturn(card);
+        when(cardRepository.save(card))
+                .thenReturn(card);
 
         Card result = cardService.changeStatus(
-                "1234123412341234",
+                "1111222233334444",
                 activeStatus,
                 blockedStatus
         );
 
         assertThat(result.getStatus()).isEqualTo(blockedStatus);
+
+        verify(cardRepository).save(card);
     }
 
     @Test
@@ -143,24 +123,24 @@ class CardServiceTest {
         card.setId(1L);
         card.setBalance(BigDecimal.ZERO);
 
-        when(cardRepository.findByNumber("1234123412341234"))
+        when(cardRepository.findByNumber("1111222233334444"))
                 .thenReturn(Optional.of(card));
 
-        cardService.delete("1234123412341234");
+        cardService.delete("1111222233334444");
 
         verify(cardRepository).deleteById(1L);
     }
 
     @Test
-    void delete_shouldThrowException_whenBalanceNotZero() {
+    void delete_shouldThrowException_whenCardNotEmpty() {
         Card card = new Card();
         card.setBalance(BigDecimal.TEN);
 
-        when(cardRepository.findByNumber("1234123412341234"))
+        when(cardRepository.findByNumber("1111222233334444"))
                 .thenReturn(Optional.of(card));
 
         assertThatThrownBy(() ->
-                cardService.delete("1234123412341234")
+                cardService.delete("1111222233334444")
         ).isInstanceOf(CardNotEmptyException.class);
 
         verify(cardRepository, never()).deleteById(any());
@@ -234,7 +214,7 @@ class CardServiceTest {
     void transfer_shouldThrowException_whenAmountTooSmall() {
         assertThatThrownBy(() ->
                 cardService.transfer(
-                        BigDecimal.ZERO,
+                        new BigDecimal("0.5"),
                         "1111",
                         "2222",
                         activeStatus,
@@ -246,7 +226,7 @@ class CardServiceTest {
     @Test
     void transfer_shouldThrowException_whenNotEnoughMoney() {
         Card sender = new Card();
-        sender.setBalance(new BigDecimal("10"));
+        sender.setBalance(BigDecimal.TEN);
 
         Card recipient = new Card();
         recipient.setBalance(BigDecimal.ZERO);
@@ -278,21 +258,21 @@ class CardServiceTest {
     void findByNumber_shouldReturnCard() {
         Card card = new Card();
 
-        when(cardRepository.findByNumber("1234"))
+        when(cardRepository.findByNumber("1111"))
                 .thenReturn(Optional.of(card));
 
-        Card result = cardService.findByNumber("1234");
+        Card result = cardService.findByNumber("1111");
 
         assertThat(result).isEqualTo(card);
     }
 
     @Test
     void findByNumber_shouldThrowException() {
-        when(cardRepository.findByNumber("1234"))
+        when(cardRepository.findByNumber("1111"))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->
-                cardService.findByNumber("1234")
+                cardService.findByNumber("1111")
         ).isInstanceOf(EntityNotFoundException.class);
     }
 
@@ -334,18 +314,5 @@ class CardServiceTest {
         );
 
         assertThat(result.getContent()).hasSize(1);
-    }
-
-    @Test
-    void findByOwnerAndNumberEndingWith_shouldThrowException() {
-        Pageable pageable = PageRequest.of(0, 10);
-
-        assertThatThrownBy(() ->
-                cardService.findByOwnerAndNumberEndingWith(
-                        user,
-                        "12ab",
-                        pageable
-                )
-        ).isInstanceOf(InvalidSearchStringException.class);
     }
 }

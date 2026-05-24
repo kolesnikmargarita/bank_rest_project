@@ -5,7 +5,6 @@ import com.example.bankcards.entity.CardBlockRequest;
 import com.example.bankcards.repository.CardBlockRequestRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;

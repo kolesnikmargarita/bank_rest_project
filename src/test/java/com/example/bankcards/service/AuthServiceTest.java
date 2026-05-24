@@ -33,7 +33,6 @@ class AuthServiceTest {
 
         authService.login(username, password);
 
-        // Проверяем, что authenticationProvider вызван с правильными аргументами
         ArgumentCaptor<UsernamePasswordAuthenticationToken> captor = ArgumentCaptor.forClass(UsernamePasswordAuthenticationToken.class);
         verify(authenticationProvider).authenticate(captor.capture());
 
@@ -41,7 +40,6 @@ class AuthServiceTest {
         assertEquals(username, token.getName());
         assertEquals(password, token.getCredentials());
 
-        // Проверяем, что SecurityContextHolder содержит правильную аутентификацию
         assertSame(authMock, SecurityContextHolder.getContext().getAuthentication());
     }
 
