@@ -13,6 +13,6 @@ public class CardBlockRequest {
     @Column(name = "id")
     private Long id;
 
-    @OneToOne(mappedBy = "block_request")
+    @OneToOne(mappedBy = "blockRequest")
     private Card card;
 }
