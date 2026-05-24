@@ -6,6 +6,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableConfigurationProperties
-@ConfigurationPropertiesScan(basePackages = "by.kolesnik.springsecuritytms.config.property")
+@ConfigurationPropertiesScan(basePackages = "com.example.bankcards.config.property")
 public class PropertiesConfig {
 }
