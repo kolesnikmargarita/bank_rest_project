@@ -2,6 +2,7 @@ package com.example.bankcards.controller;
 
 import com.example.bankcards.dto.*;
 import com.example.bankcards.facade.CardFacade;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,26 +28,26 @@ public class CardController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public CardGetForAdminDto create(@RequestBody CreateCardDto dto) {
+    public CardGetForAdminDto create(@Valid @RequestBody CreateCardDto dto) {
         return cardFacade.create(dto);
     }
 
     @PatchMapping("/block")
     @PreAuthorize("hasRole('ADMIN')")
-    public CardGetForAdminDto block(@RequestBody ChangeCardStatusDto dto) {
+    public CardGetForAdminDto block(@Valid @RequestBody ChangeCardStatusDto dto) {
         return cardFacade.block(dto);
     }
 
     @PatchMapping("/active")
     @PreAuthorize("hasRole('ADMIN')")
-    public CardGetForAdminDto active(@RequestBody ChangeCardStatusDto dto) {
+    public CardGetForAdminDto active(@Valid @RequestBody ChangeCardStatusDto dto) {
         return cardFacade.active(dto);
     }
 
     @DeleteMapping
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@RequestBody DeleteCardDto dto) {
+    public void delete(@Valid @RequestBody DeleteCardDto dto) {
         cardFacade.delete(dto);
     }
 
@@ -57,18 +58,18 @@ public class CardController {
 
     @PostMapping("/block_request")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void createBlockRequest(@RequestBody CreateCardBlockRequestDto dto) {
+    public void createBlockRequest(@Valid @RequestBody CreateCardBlockRequestDto dto) {
         cardFacade.createCardBlockRequest(dto);
     }
 
     @PatchMapping("/transfer")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void transfer(@RequestBody TransferAttributesDto dto) {
+    public void transfer(@Valid @RequestBody TransferAttributesDto dto) {
         cardFacade.transfer(dto);
     }
 
     @GetMapping("/balance")
-    public BalanceGetDto getBalanceForCurrentUser(@ModelAttribute AttributesForGetBalanceDto dto) {
+    public BalanceGetDto getBalanceForCurrentUser(@Valid @ModelAttribute BalanceRequestDto dto) {
         return cardFacade.getBalanceForCurrentUser(dto);
     }
 }

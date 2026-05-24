@@ -38,7 +38,7 @@ public class CardFacade {
 
     public CardGetForAdminDto create(CreateCardDto dto) {
         Card newCard = cardService.create(
-                userService.findByUsername(dto.getUserName()),
+                userService.findByUsername(dto.getUsername()),
                 formatCardNumber(dto.getCardNumber()),
                 dto.getValidityPeriod(),
                 statusService.findByName(BLOCKED_STATUS)
@@ -89,7 +89,7 @@ public class CardFacade {
     }
 
     @Transactional(readOnly = true)
-    public BalanceGetDto getBalanceForCurrentUser(AttributesForGetBalanceDto dto) {
+    public BalanceGetDto getBalanceForCurrentUser(BalanceRequestDto dto) {
         Card card = cardService.findByNumberAndOwnerAndStatus(
                 formatCardNumber(dto.getCardNumber()),
                 userService.getCurrentUser(),

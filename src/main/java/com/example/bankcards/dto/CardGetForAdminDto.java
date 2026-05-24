@@ -8,7 +8,7 @@ import java.time.LocalDate;
 public class CardGetForAdminDto {
 
     private Long id;
-    private String number; //todo: mask
+    private String number;
     private String owner;
     private LocalDate validityPeriod;
     private String status;

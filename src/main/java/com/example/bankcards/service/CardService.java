@@ -23,8 +23,6 @@ public class CardService {
     private final CardRepository cardRepository;
 
     private static final int MIN_VALIDATE_PERIOD = 1;
-    private static final String CARD_NUMBER_REGEX = "\\d{16}";
-    private static final String CARD_NUMBER_SEARCH_REGEX = "\\d{4}";
     private static final int SCALE = 2;
     private static final BigDecimal MIN_TRANSFER_AMOUNT = normalizeAmount(BigDecimal.ONE);
 
@@ -35,9 +33,6 @@ public class CardService {
     public Card create(User owner, String cardNumber, LocalDate validatePeriod, Status status) {
         Card card = new Card();
 
-        if(!cardNumber.matches(CARD_NUMBER_REGEX)) {
-            throw new NotValidCardNumberException("Not valid card number");
-        }
         if (validatePeriod.isBefore(LocalDate.now().plusYears(MIN_VALIDATE_PERIOD))) {
             throw new IncorrectCardValidatePeriodException("Validate period of card can't be less then 1 year");
         }
@@ -128,9 +123,6 @@ public class CardService {
     }
 
     public Page<Card> findByOwnerAndNumberEndingWith(User currentUser, String search, Pageable pageable) {
-        if(!search.matches(CARD_NUMBER_SEARCH_REGEX)) {
-            throw new InvalidSearchStringException("Search string should include only 4 numbers");
-        }
-        return cardRepository.findByOwnerAndNumberEndingWith(currentUser, search,pageable);
+        return cardRepository.findByOwnerAndNumberEndingWith(currentUser, search, pageable);
     }
 }
