@@ -8,6 +8,7 @@ import com.example.bankcards.facade.AuthFacade;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,12 +25,12 @@ public class AuthController{
     private final AuthFacade authFacade;
 
     @PostMapping("/login")
-    public TokenResponseDto login(@RequestBody LoginRequestDto dto) {
+    public TokenResponseDto login(@Valid @RequestBody LoginRequestDto dto) {
         return authFacade.login(dto);
     }
 
     @PostMapping("/registration")
-    public TokenResponseDto register(@RequestBody RegisterRequestDto dto) {
+    public TokenResponseDto register(@Valid @RequestBody RegisterRequestDto dto) {
         return authFacade.register(dto);
     }
 }
