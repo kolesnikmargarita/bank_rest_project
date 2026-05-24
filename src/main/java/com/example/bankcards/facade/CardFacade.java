@@ -1,6 +1,7 @@
 package com.example.bankcards.facade;
 
 import com.example.bankcards.dto.*;
+import com.example.bankcards.entity.StatusEnum;
 import com.example.bankcards.mapper.CardMapper;
 import com.example.bankcards.entity.Card;
 import com.example.bankcards.service.CardBlockRequestService;
@@ -25,10 +26,6 @@ public class CardFacade {
     private final StatusService statusService;
     private final CardBlockRequestService cardBlockRequestService;
 
-    private static final String ACTIVATED_STATUS = "activated";
-    private static final String BLOCKED_STATUS = "blocked";
-    private static final String EXPIRED_STATUS = "expired";
-
     @Transactional(readOnly = true)
     public List<CardGetForAdminDto> findAll() {
         List<Card> cards = cardService.findAll();
@@ -41,7 +38,7 @@ public class CardFacade {
                 userService.findByUsername(dto.getUsername()),
                 formatCardNumber(dto.getCardNumber()),
                 dto.getValidityPeriod(),
-                statusService.findByName(BLOCKED_STATUS)
+                statusService.findByName(StatusEnum.BLOCKED.name())
         );
 
         return CardMapper.toGetForAdminDto(newCard);
@@ -51,8 +48,8 @@ public class CardFacade {
     public CardGetForAdminDto block(ChangeCardStatusDto dto) {
         Card card = cardService.changeStatus(
                 formatCardNumber(dto.getCardNumber()),
-                statusService.findByName(ACTIVATED_STATUS),
-                statusService.findByName(BLOCKED_STATUS)
+                statusService.findByName(StatusEnum.ACTIVATED.name()),
+                statusService.findByName(StatusEnum.BLOCKED.name())
         );
 
         return CardMapper.toGetForAdminDto(card);
@@ -62,8 +59,8 @@ public class CardFacade {
     public CardGetForAdminDto active(ChangeCardStatusDto dto) {
         Card card = cardService.changeStatus(
                 formatCardNumber(dto.getCardNumber()),
-                statusService.findByName(BLOCKED_STATUS),
-                statusService.findByName(ACTIVATED_STATUS)
+                statusService.findByName(StatusEnum.BLOCKED.name()),
+                statusService.findByName(StatusEnum.ACTIVATED.name())
         );
 
         return CardMapper.toGetForAdminDto(card);
@@ -93,7 +90,7 @@ public class CardFacade {
         Card card = cardService.findByNumberAndOwnerAndStatus(
                 formatCardNumber(dto.getCardNumber()),
                 userService.getCurrentUser(),
-                statusService.findByName(ACTIVATED_STATUS)
+                statusService.findByName(StatusEnum.ACTIVATED.name())
         );
 
         return CardMapper.toBalanceGetDto(card);
@@ -105,7 +102,7 @@ public class CardFacade {
                 dto.getTransferAmount(),
                 formatCardNumber(dto.getSenderCardNumber()),
                 formatCardNumber(dto.getRecipientCardNumber()),
-                statusService.findByName(ACTIVATED_STATUS),
+                statusService.findByName(StatusEnum.ACTIVATED.name()),
                 userService.getCurrentUser()
                 );
     }
@@ -115,7 +112,7 @@ public class CardFacade {
         Card card = cardService.findByNumberAndOwnerAndStatus(
                 formatCardNumber(dto.getCardNumber()),
                 userService.getCurrentUser(),
-                statusService.findByName(ACTIVATED_STATUS)
+                statusService.findByName(StatusEnum.ACTIVATED.name())
         );
 
         cardBlockRequestService.createCardBlockRequest(card);
@@ -124,7 +121,7 @@ public class CardFacade {
     @Transactional
     @Scheduled(cron = "0 0 0 * * ?")
     public void expireCards() {
-        cardService.checkExpiredCards(statusService.findByName(EXPIRED_STATUS));
+        cardService.checkExpiredCards(statusService.findByName(StatusEnum.EXPIRED.name()));
     }
 
     private String formatCardNumber(String cardNumber) {

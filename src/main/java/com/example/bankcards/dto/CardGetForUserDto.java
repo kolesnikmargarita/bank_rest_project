@@ -1,5 +1,6 @@
 package com.example.bankcards.dto;
 
+import com.example.bankcards.entity.StatusEnum;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -9,9 +10,9 @@ import java.time.LocalDate;
 public class CardGetForUserDto {
 
     private Long id;
-    private String number; //todo: mask
+    private String number;
     private String owner;
     private LocalDate validityPeriod;
-    private String status;
+    private StatusEnum status;
     private BigDecimal balance;
 }

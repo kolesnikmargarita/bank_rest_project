@@ -15,8 +15,9 @@ public class Status {
     @Column(name = "id")
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "name", nullable = false, unique = true)
-    private String name;
+    private StatusEnum name;
 
     @OneToMany(mappedBy = "status")
     private Collection<Card> cards;

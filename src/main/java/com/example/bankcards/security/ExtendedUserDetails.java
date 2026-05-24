@@ -27,7 +27,7 @@ public class ExtendedUserDetails implements UserDetails {
     }
 
     public static ExtendedUserDetails create(User user){
-        final String role = user.getRole().getName();
+        final String role = user.getRole().getName().name();
         return new ExtendedUserDetails(user.getId(),
                 user.getUsername(),
                 user.getPassword(),
