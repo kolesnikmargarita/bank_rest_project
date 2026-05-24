@@ -1,6 +1,7 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Status;
+import com.example.bankcards.entity.StatusEnum;
 import com.example.bankcards.repository.StatusRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -19,11 +20,11 @@ class StatusServiceTest {
     @Test
     void findByName_existingStatus_returnsStatus() {
         Status status = new Status();
-        status.setName("active");
+        status.setName(StatusEnum.ACTIVATED);
 
-        when(repository.findByName("active")).thenReturn(Optional.of(status));
+        when(repository.findByName(StatusEnum.ACTIVATED.name())).thenReturn(Optional.of(status));
 
-        Status result = service.findByName("active");
+        Status result = service.findByName(StatusEnum.ACTIVATED.name());
         assertThat(result).isEqualTo(status);
     }
 

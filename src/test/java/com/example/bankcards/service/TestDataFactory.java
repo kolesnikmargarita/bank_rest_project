@@ -2,6 +2,7 @@ package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Card;
 import com.example.bankcards.entity.Status;
+import com.example.bankcards.entity.StatusEnum;
 import com.example.bankcards.entity.User;
 
 import java.math.BigDecimal;
@@ -20,13 +21,13 @@ public class TestDataFactory {
     public static Status createStatus(Long id, String name) {
         Status status = new Status();
         status.setId(id);
-        status.setName(name);
+        status.setName(StatusEnum.valueOf(name));
         return status;
     }
 
     public static Card createDefaultCard() {
-        User user = createUser(1L, "alice");
-        Status status = createStatus(1L, "active");
+        User user = createUser(1L, StatusEnum.ACTIVATED.name());
+        Status status = createStatus(1L, StatusEnum.ACTIVATED.name());
         return createCard("1111222233334444", user, status, BigDecimal.ZERO, LocalDate.now().plusYears(1));
     }
 

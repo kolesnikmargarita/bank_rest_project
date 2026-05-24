@@ -1,6 +1,7 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Role;
+import com.example.bankcards.entity.RoleEnum;
 import com.example.bankcards.entity.User;
 import com.example.bankcards.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -94,7 +95,7 @@ class UserServiceTest {
     void setRole_shouldUpdateRoleAndSaveUser() {
         String username = "john";
         Role role = new Role();
-        role.setName("ADMIN");
+        role.setName(RoleEnum.ADMIN);
 
         User user = new User();
         user.setUsername(username);
