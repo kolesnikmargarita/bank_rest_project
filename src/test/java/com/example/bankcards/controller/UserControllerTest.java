@@ -2,6 +2,7 @@ package com.example.bankcards.controller;
 
 import com.example.bankcards.dto.SetRoleDto;
 import com.example.bankcards.dto.UserGetDto;
+import com.example.bankcards.entity.RoleEnum;
 import com.example.bankcards.facade.UserFacade;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +42,7 @@ class UserControllerTest {
 
         SetRoleDto request = new SetRoleDto();
         request.setUsername("user");
-        request.setRoleName("ADMIN");
+        request.setRoleName(RoleEnum.ADMIN);
 
         UserGetDto response = new UserGetDto();
 
@@ -51,6 +52,32 @@ class UserControllerTest {
         mockMvc.perform(patch("/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk()
+                );
+    }
+
+    @Test
+    void changeRole_shouldReturnBadRequest_whenUsernameIsBlank() throws Exception {
+
+        SetRoleDto request = new SetRoleDto();
+        request.setUsername("");
+        request.setRoleName(RoleEnum.ADMIN);
+
+        mockMvc.perform(patch("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void changeRole_shouldReturnBadRequest_whenRoleIsNull() throws Exception {
+
+        SetRoleDto request = new SetRoleDto();
+        request.setUsername("user");
+
+        mockMvc.perform(patch("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 }
