@@ -36,9 +36,9 @@ public class CardFacade {
     public CardGetForAdminDto create(CreateCardDto dto) {
         Card newCard = cardService.create(
                 userService.findByUsername(dto.getUsername()),
-                formatCardNumber(dto.getCardNumber()),
+                dto.getCardNumber(),
                 dto.getValidityPeriod(),
-                statusService.findByName(StatusEnum.BLOCKED.name())
+                statusService.findByName(StatusEnum.BLOCKED)
         );
 
         return CardMapper.toGetForAdminDto(newCard);
@@ -47,9 +47,9 @@ public class CardFacade {
     @Transactional
     public CardGetForAdminDto block(ChangeCardStatusDto dto) {
         Card card = cardService.changeStatus(
-                formatCardNumber(dto.getCardNumber()),
-                statusService.findByName(StatusEnum.ACTIVATED.name()),
-                statusService.findByName(StatusEnum.BLOCKED.name())
+                dto.getCardNumber(),
+                statusService.findByName(StatusEnum.ACTIVATED),
+                statusService.findByName(StatusEnum.BLOCKED)
         );
 
         return CardMapper.toGetForAdminDto(card);
@@ -58,9 +58,9 @@ public class CardFacade {
     @Transactional
     public CardGetForAdminDto active(ChangeCardStatusDto dto) {
         Card card = cardService.changeStatus(
-                formatCardNumber(dto.getCardNumber()),
-                statusService.findByName(StatusEnum.BLOCKED.name()),
-                statusService.findByName(StatusEnum.ACTIVATED.name())
+                dto.getCardNumber(),
+                statusService.findByName(StatusEnum.BLOCKED),
+                statusService.findByName(StatusEnum.ACTIVATED)
         );
 
         return CardMapper.toGetForAdminDto(card);
@@ -68,7 +68,7 @@ public class CardFacade {
 
     @Transactional
     public void delete(DeleteCardDto dto) {
-        cardService.delete(formatCardNumber(dto.getCardNumber()));
+        cardService.delete(dto.getCardNumber());
     }
 
     @Transactional(readOnly = true)
@@ -88,9 +88,9 @@ public class CardFacade {
     @Transactional(readOnly = true)
     public BalanceGetDto getBalanceForCurrentUser(BalanceRequestDto dto) {
         Card card = cardService.findByNumberAndOwnerAndStatus(
-                formatCardNumber(dto.getCardNumber()),
+                dto.getCardNumber(),
                 userService.getCurrentUser(),
-                statusService.findByName(StatusEnum.ACTIVATED.name())
+                statusService.findByName(StatusEnum.ACTIVATED)
         );
 
         return CardMapper.toBalanceGetDto(card);
@@ -100,9 +100,9 @@ public class CardFacade {
     public void transfer(TransferAttributesDto dto) {
         cardService.transfer(
                 dto.getTransferAmount(),
-                formatCardNumber(dto.getSenderCardNumber()),
-                formatCardNumber(dto.getRecipientCardNumber()),
-                statusService.findByName(StatusEnum.ACTIVATED.name()),
+                dto.getSenderCardNumber(),
+                dto.getRecipientCardNumber(),
+                statusService.findByName(StatusEnum.ACTIVATED),
                 userService.getCurrentUser()
                 );
     }
@@ -110,9 +110,9 @@ public class CardFacade {
     @Transactional
     public void createCardBlockRequest(CreateCardBlockRequestDto dto) {
         Card card = cardService.findByNumberAndOwnerAndStatus(
-                formatCardNumber(dto.getCardNumber()),
+                dto.getCardNumber(),
                 userService.getCurrentUser(),
-                statusService.findByName(StatusEnum.ACTIVATED.name())
+                statusService.findByName(StatusEnum.ACTIVATED)
         );
 
         cardBlockRequestService.createCardBlockRequest(card);
@@ -121,10 +121,6 @@ public class CardFacade {
     @Transactional
     @Scheduled(cron = "0 0 0 * * ?")
     public void expireCards() {
-        cardService.checkExpiredCards(statusService.findByName(StatusEnum.EXPIRED.name()));
-    }
-
-    private String formatCardNumber(String cardNumber) {
-        return cardNumber.replace(" ", "").replace("-", "");
+        cardService.checkExpiredCards(statusService.findByName(StatusEnum.EXPIRED));
     }
 }

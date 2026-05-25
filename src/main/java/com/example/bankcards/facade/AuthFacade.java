@@ -4,6 +4,8 @@ package com.example.bankcards.facade;
 import com.example.bankcards.dto.LoginRequestDto;
 import com.example.bankcards.dto.RegisterRequestDto;
 import com.example.bankcards.dto.TokenResponseDto;
+import com.example.bankcards.entity.RoleEnum;
+import com.example.bankcards.service.RoleService;
 import com.example.bankcards.service.UserService;
 import com.example.bankcards.service.AuthService;
 import com.example.bankcards.security.JwtService;
@@ -18,6 +20,7 @@ public class AuthFacade {
     private final JwtService jwtService;
     private final AuthService authService;
     private final UserService userService;
+    private final RoleService roleService;
 
     @Transactional(readOnly = true)
     public TokenResponseDto login(LoginRequestDto dto) {
@@ -35,7 +38,7 @@ public class AuthFacade {
         final String password = dto.getPassword();
         final String name = dto.getName();
 
-        userService.createUser(username, password, name);
+        userService.createUser(username, password, name, roleService.findByName(RoleEnum.ROLE_USER));
 
         authService.login(username, password);
 
