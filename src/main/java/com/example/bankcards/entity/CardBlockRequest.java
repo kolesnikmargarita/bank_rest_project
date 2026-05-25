@@ -9,7 +9,7 @@ import lombok.Data;
 public class CardBlockRequest {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
