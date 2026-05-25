@@ -4,6 +4,7 @@ import com.example.bankcards.dto.BalanceGetDto;
 import com.example.bankcards.dto.CardGetForAdminDto;
 import com.example.bankcards.dto.CardGetForUserDto;
 import com.example.bankcards.entity.Card;
+import com.example.bankcards.util.MaskUtils;
 
 public class CardMapper {
 
@@ -13,7 +14,7 @@ public class CardMapper {
 
         dto.setId(entity.getId());
         dto.setOwner(entity.getOwner().getName());
-        dto.setNumber(encodeCardNumber(entity.getNumber()));
+        dto.setNumber(MaskUtils.maskCardNumber(entity.getNumber()));
         dto.setStatus(entity.getStatus().getName());
         dto.setValidityPeriod(entity.getValidityPeriod());
 
@@ -24,7 +25,7 @@ public class CardMapper {
         CardGetForUserDto dto = new CardGetForUserDto();
 
         dto.setId(entity.getId());
-        dto.setNumber(encodeCardNumber(entity.getNumber()));
+        dto.setNumber(MaskUtils.maskCardNumber(entity.getNumber()));
         dto.setOwner(entity.getOwner().getName());
         dto.setValidityPeriod(entity.getValidityPeriod());
         dto.setStatus(entity.getStatus().getName());
@@ -39,9 +40,5 @@ public class CardMapper {
         dto.setBalance(entity.getBalance());
 
         return dto;
-    }
-
-    public static String encodeCardNumber(String cardNumber) {
-        return "**** **** **** " + cardNumber.substring(cardNumber.length() - 4);
     }
 }
