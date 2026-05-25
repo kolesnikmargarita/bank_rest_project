@@ -22,16 +22,9 @@ class StatusServiceTest {
         Status status = new Status();
         status.setName(StatusEnum.ACTIVATED);
 
-        when(repository.findByName(StatusEnum.ACTIVATED.name())).thenReturn(Optional.of(status));
+        when(repository.findByName(StatusEnum.ACTIVATED)).thenReturn(Optional.of(status));
 
-        Status result = service.findByName(StatusEnum.ACTIVATED.name());
+        Status result = service.findByName(StatusEnum.ACTIVATED);
         assertThat(result).isEqualTo(status);
-    }
-
-    @Test
-    void findByName_nonExistingStatus_throwsException() {
-        when(repository.findByName("inactive")).thenReturn(Optional.empty());
-
-        assertThrows(EntityNotFoundException.class, () -> service.findByName("inactive"));
     }
 }

@@ -17,7 +17,7 @@ public class UserFacade {
     private final RoleService roleService;
 
     public UserGetDto setRole(SetRoleDto dto) {
-        User user = userService.setRole(dto.getUsername(), roleService.findByName(dto.getRoleName().name()));
+        User user = userService.setRole(dto.getUsername(), roleService.findByName(dto.getRoleName()));
         return UserMapper.toGetDto(user);
     }
 }

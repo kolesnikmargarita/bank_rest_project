@@ -42,7 +42,7 @@ class UserControllerTest {
 
         SetRoleDto request = new SetRoleDto();
         request.setUsername("user");
-        request.setRoleName(RoleEnum.ADMIN);
+        request.setRoleName(RoleEnum.ROLE_ADMIN);
 
         UserGetDto response = new UserGetDto();
 
@@ -61,7 +61,7 @@ class UserControllerTest {
 
         SetRoleDto request = new SetRoleDto();
         request.setUsername("");
-        request.setRoleName(RoleEnum.ADMIN);
+        request.setRoleName(RoleEnum.ROLE_ADMIN);
 
         mockMvc.perform(patch("/users")
                         .contentType(MediaType.APPLICATION_JSON)

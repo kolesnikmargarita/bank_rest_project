@@ -1,6 +1,7 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Role;
+import com.example.bankcards.entity.RoleEnum;
 import com.example.bankcards.repository.RoleRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +15,8 @@ public class RoleService {
 
     private final RoleRepository roleRepository;
 
-    public Role findByName(String name) {
-        Optional<Role> optionalRole = roleRepository.findByName(name);
+    public Role findByName(RoleEnum roleEnum) {
+        Optional<Role> optionalRole = roleRepository.findByName(roleEnum);
 
         if(optionalRole.isEmpty()) {
             throw new EntityNotFoundException("role not found");

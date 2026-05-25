@@ -1,6 +1,7 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Status;
+import com.example.bankcards.entity.StatusEnum;
 import com.example.bankcards.repository.StatusRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +15,8 @@ public class StatusService {
 
     private final StatusRepository statusRepository;
 
-    public Status findByName(String name) {
-        Optional<Status> optionalStatus = statusRepository.findByName(name);
+    public Status findByName(StatusEnum statusEnum) {
+        Optional<Status> optionalStatus = statusRepository.findByName(statusEnum);
 
         if(optionalStatus.isEmpty()) {
             throw new EntityNotFoundException("incorrect status");

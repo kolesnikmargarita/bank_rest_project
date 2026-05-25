@@ -39,19 +39,21 @@ class UserServiceTest {
         String username = "john";
         String password = "password";
         String name = "John Doe";
+        Role role = new Role();
 
-        User user = new User();
-        user.setUsername(username);
-        user.setName(name);
+        role.setId(1l);
+        role.setName(RoleEnum.ROLE_USER);
 
         when(passwordEncoder.encode(password)).thenReturn("hashedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        User created = userService.createUser(username, password, name);
+        User created = userService.createUser(username, password, name, role);
 
         assertEquals(username, created.getUsername());
         assertEquals(name, created.getName());
         assertEquals("hashedPassword", created.getPassword());
+        assertEquals(role, created.getRole());
+
         verify(userRepository).save(any(User.class));
     }
 
@@ -95,7 +97,7 @@ class UserServiceTest {
     void setRole_shouldUpdateRoleAndSaveUser() {
         String username = "john";
         Role role = new Role();
-        role.setName(RoleEnum.ADMIN);
+        role.setName(RoleEnum.ROLE_ADMIN);
 
         User user = new User();
         user.setUsername(username);

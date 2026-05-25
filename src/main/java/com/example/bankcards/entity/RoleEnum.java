@@ -1,5 +1,5 @@
 package com.example.bankcards.entity;
 
 public enum RoleEnum {
-    ADMIN, USER
+    ROLE_ADMIN, ROLE_USER
 }

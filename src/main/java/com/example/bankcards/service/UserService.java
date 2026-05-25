@@ -1,6 +1,7 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Role;
+import com.example.bankcards.entity.RoleEnum;
 import com.example.bankcards.entity.User;
 import com.example.bankcards.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,12 +19,13 @@ public class UserService{
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
 
-    public User createUser(String username, String password, String name) {
+    public User createUser(String username, String password, String name, Role role) {
         final User user = new User();
         user.setName(name);
         user.setUsername(username);
         final String passwordHash = passwordEncoder.encode(password);
         user.setPassword(passwordHash);
+        user.setRole(role);
         return userRepository.save(user);
     }
 
