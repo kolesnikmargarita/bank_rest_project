@@ -3,8 +3,8 @@ package com.example.bankcards.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 
-@Entity(name = "card_block_request")
-@Table(name = "card_block_request")
+@Entity(name = "card_block_requests")
+@Table(name = "card_block_requests")
 @Data
 public class CardBlockRequest {
 

@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/cards")
-//@SecurityRequirement(name = "bearerAuth")
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class CardController implements CardOpenApi {
@@ -25,6 +24,7 @@ public class CardController implements CardOpenApi {
 
     @Override
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<CardGetForAdminDto> findAll() {
         return cardFacade.findAll();
     }

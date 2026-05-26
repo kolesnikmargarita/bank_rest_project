@@ -6,8 +6,6 @@ import com.example.bankcards.dto.LoginRequestDto;
 import com.example.bankcards.dto.RegisterRequestDto;
 import com.example.bankcards.dto.TokenResponseDto;
 import com.example.bankcards.facade.AuthFacade;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,8 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@SecurityScheme(type = SecuritySchemeType.HTTP, name = "bearerAuth", scheme = "bearer", bearerFormat = "JWT")
-//@SecurityRequirement(name = "bearerAuth")
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController implements AuthOpenApi {

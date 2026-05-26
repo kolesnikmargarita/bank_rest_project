@@ -91,7 +91,7 @@ databaseChangeLog:
                                     sequenceName: card_block_request_id_seq
                                     startValue: 1
                           - createTable:
-                                    tableName: card_block_request
+                                    tableName: card_block_requests
                                     columns:
                                             - column:
                                                       name: id
@@ -161,7 +161,7 @@ databaseChangeLog:
                           - addForeignKeyConstraint:
                                     baseTableName: cards
                                     baseColumnNames: block_request_id
-                                    referencedTableName: card_block_request
+                                    referencedTableName: card_block_requests
                                     referencedColumnNames: id
                                     constraintName: fk_cards_block_request
 

@@ -125,4 +125,9 @@ public class CardService {
     public Page<Card> findByOwnerAndNumberEndingWith(User currentUser, String search, Pageable pageable) {
         return cardRepository.findByOwnerAndNumberEndingWith(currentUser, search, pageable);
     }
+
+    public Card findByOwnerAndStatusAndNumberEndingWith(String cardNumber, User currentUser, Status status) {
+        return cardRepository.findByOwnerAndStatusAndNumberEndingWith(currentUser, status, cardNumber )
+                .orElseThrow(() -> new EntityNotFoundException("Card not found"));
+    }
 }

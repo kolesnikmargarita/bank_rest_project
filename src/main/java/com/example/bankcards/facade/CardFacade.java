@@ -87,7 +87,7 @@ public class CardFacade {
 
     @Transactional(readOnly = true)
     public BalanceGetDto getBalanceForCurrentUser(BalanceRequestDto dto) {
-        Card card = cardService.findByNumberAndOwnerAndStatus(
+        Card card = cardService.findByOwnerAndStatusAndNumberEndingWith(
                 dto.getCardNumber(),
                 userService.getCurrentUser(),
                 statusService.findByName(StatusEnum.ACTIVATED)

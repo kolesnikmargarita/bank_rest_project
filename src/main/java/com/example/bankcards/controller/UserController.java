@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
-//@SecurityRequirement(name = "bearerAuth")
 @RequiredArgsConstructor
 public class UserController implements UserOpenApi {
 

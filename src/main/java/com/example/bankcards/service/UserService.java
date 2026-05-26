@@ -1,7 +1,6 @@
 package com.example.bankcards.service;
 
 import com.example.bankcards.entity.Role;
-import com.example.bankcards.entity.RoleEnum;
 import com.example.bankcards.entity.User;
 import com.example.bankcards.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
