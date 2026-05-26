@@ -24,4 +24,6 @@ public interface CardRepository extends JpaRepository<Card, Long> {
     List<Card> findAllByStatusNotAndValidityPeriodBefore(Status status, LocalDate date);
 
     Page<Card> findByOwnerAndNumberEndingWith(User user, String lastNumbers, Pageable pageable);
+
+    Optional<Card> findByOwnerAndStatusAndNumberEndingWith(User user, Status status, String cardNumber);
 }
