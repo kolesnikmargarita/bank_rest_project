@@ -1,1 +1,740 @@
-# Здесь будет OpenAPI описание всех доступных эндпоинтов и моделей данных.
+openapi: 3.1.0
+info:
+  title: bank_cards API
+  description: REST API for bank card management
+  contact:
+    name: Margarita Kolesnik
+    email: kolesnikms_2003@list.ru
+  version: 1.0
+servers:
+  - url: http://localhost:8080
+    description: Generated server url
+security:
+  - bearerAuth: []
+tags:
+  - name: Cards
+    description: Card management API
+  - name: Authentication
+    description: Authentication and registration API
+  - name: Users
+    description: User management API
+paths:
+  /cards:
+    get:
+      tags:
+        - Cards
+      summary: Get all cards
+      description: Available only for administrators.
+      operationId: findAll
+      responses:
+        200:
+          description: Cards retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardGetForAdminDto'
+              example:
+                - id: 1
+                  number: '**** **** **** 1234'
+                  owner: Ivanov Ivan Ivanovich
+                  status: ACTIVATED
+                  validityPeriod: 2029-06-25
+                - id: 2
+                  number: '**** **** **** 1111'
+                  owner: Petrov Petr Petrovich
+                  status: ACTIVATED
+                  validityPeriod: 2030-05-25
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+    post:
+      tags:
+        - Cards
+      summary: Create card
+      description: Available only for administrators.
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCardDto'
+        required: true
+      responses:
+        200:
+          description: Card created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardGetForAdminDto'
+              example:
+                id: 1
+                number: '**** **** **** 1234'
+                owner: Ivanov Ivan Ivanovich
+                status: BLOCKED
+                validityPeriod: 2029-06-25
+        400:
+          description: Validate period less the 1 year
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Validate period of card can't be less then 1 year
+        404:
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: user not found
+        409:
+          description: This card number already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Key (number)=(7131716697141234) already exists.
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+    delete:
+      tags:
+        - Cards
+      summary: Delete card
+      description: Available only for administrators.
+      operationId: delete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteCardDto'
+        required: true
+      responses:
+        204:
+          description: Card deleted successfully
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'cardNumber: Card number must be 16 digits'
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+        409:
+          description: Card not empty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not empty
+  /cards/block_request:
+    post:
+      tags:
+        - Cards
+      summary: Create card block request
+      operationId: createBlockRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCardBlockRequestDto'
+        required: true
+      responses:
+        204:
+          description: Block request created
+        404:
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not found
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'cardNumber: Card number must be 16 digits'
+  /auth/registration:
+    post:
+      tags:
+        - Authentication
+      summary: User registration
+      description: Registers new user and returns JWT token
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequestDto'
+        required: true
+      responses:
+        200:
+          description: Successful registration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponseDto'
+              example:
+                token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzdHJpbmc3IiwiaWF0IjoxNzc2MjExOTkyLCJleHAiOjE3NzY4MTY3OTJ9.VhwTo646QzEY1SUrpLu1ngxWHYp6NDs9-G12KKr5RD4
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'name: Name is required'
+        409:
+          description: Username already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Key (username)=(admin) already exists.
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticates user and returns JWT token
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestDto'
+        required: true
+      responses:
+        200:
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponseDto'
+              example:
+                token: eyJhbGciOiJIUzI1NiJ6.eyJzdWIiOiJzdHJpbmc3IiwiaWF0IjoxNzc2MjExOTkyLCJleHAiOjE3NzY4MTY3OTJ9.VhwTo646QzEY1SUrpLu1ngxWHYp6NDs9-G12KKr5RD4
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'username: Username is required'
+        401:
+          description: Invalid username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Bad credentials
+  /users:
+    patch:
+      tags:
+        - Users
+      summary: Change user role
+      description: Changes role for existing user. Available only for administrators.
+      operationId: changeRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetRoleDto'
+        required: true
+      responses:
+        200:
+          description: Role changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserGetDto'
+              example:
+                id: 6
+                name: Ivanov Petr Petrovich
+                roleName: ROLE_ADMIN
+                username: username
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'username: Username is required'
+        404:
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'username: Username is required'
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+  /cards/transfer:
+    patch:
+      tags:
+        - Cards
+      summary: Transfer money between cards of current user
+      operationId: transfer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferAttributesDto'
+        required: true
+      responses:
+        204:
+          description: Transfer completed
+        409:
+          description: Not enough money
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Not enough money
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'transferAmount: Transfer amount must be positive'
+        404:
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not found
+  /cards/block:
+    patch:
+      tags:
+        - Cards
+      summary: Block card
+      description: Available only for administrators.
+      operationId: block
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeCardStatusDto'
+        required: true
+      responses:
+        200:
+          description: Card blocked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardGetForAdminDto'
+              example:
+                id: 1
+                number: '**** **** **** 1234'
+                owner: Ivanov Ivan Ivanovich
+                status: BLOCKED
+                validityPeriod: 2029-06-25
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'cardNumber: Card number must not be empty'
+        404:
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not found
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+  /cards/active:
+    patch:
+      tags:
+        - Cards
+      summary: Activate card
+      description: Available only for administrators.
+      operationId: active
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeCardStatusDto'
+        required: true
+      responses:
+        200:
+          description: Card activated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardGetForAdminDto'
+              example:
+                id: 1
+                number: '**** **** **** 1234'
+                owner: Ivanov Ivan Ivanovich
+                status: ACTIVATED
+                validityPeriod: 2029-06-25
+        400:
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: 'cardNumber: Card number must be 16 digits'
+        404:
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not found
+        403:
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Access Denied
+  /cards/my_cards:
+    get:
+      tags:
+        - Cards
+      summary: Get current user cards
+      description: Users can search for a single card using the 4 decimal places at the end of the card number, or access all of their cards.
+      operationId: findByCurrentUser
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pageable
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pageable'
+      responses:
+        200:
+          description: Cards retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardGetForUserDto'
+              example:
+                content:
+                  - balance: 0
+                    id: 3
+                    number: '**** **** **** 1111'
+                    owner: Ivanov Ivan Ivanovich
+                    status: BLOCKED
+                    validityPeriod: 2030-05-25
+                  - balance: 0
+                    id: 1
+                    number: '**** **** **** 1234'
+                    owner: Ivanov Ivan Ivanovich
+                    status: ACTIVATED
+                    validityPeriod: 2029-06-25
+                empty: false
+                first: true
+                last: true
+                number: 0
+                numberOfElements: 2
+                pageable:
+                  offset: 0
+                  pageNumber: 0
+                  pageSize: 20
+                  paged: true
+                  sort:
+                    empty: true
+                    sorted: false
+                    unsorted: true
+                  unpaged: false
+                size: 20
+                sort:
+                  empty: true
+                  sorted: false
+                  unsorted: true
+                totalElements: 2
+                totalPages: 1
+  /cards/balance:
+    get:
+      tags:
+        - Cards
+      summary: Get current user card balance
+      operationId: getBalanceForCurrentUser
+      parameters:
+        - name: dto
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/BalanceRequestDto'
+      responses:
+        200:
+          description: Balance retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceGetDto'
+              example:
+                balance: 14.67
+        404:
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDto'
+              example:
+                message: Card not found
+components:
+  schemas:
+    CreateCardDto:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        cardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+        validityPeriod:
+          type: string
+          format: date
+      required:
+        - cardNumber
+        - username
+        - validityPeriod
+    CardGetForAdminDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: string
+        owner:
+          type: string
+        validityPeriod:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - ACTIVATED
+            - BLOCKED
+            - EXPIRED
+    ErrorResponseDto:
+      type: object
+      properties:
+        message:
+          type: string
+    CreateCardBlockRequestDto:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+      required:
+        - cardNumber
+    RegisterRequestDto:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+        - name
+        - password
+        - username
+    TokenResponseDto:
+      type: object
+      properties:
+        token:
+          type: string
+    LoginRequestDto:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+        - password
+        - username
+    SetRoleDto:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        roleName:
+          type: string
+          enum:
+            - ROLE_ADMIN
+            - ROLE_USER
+      required:
+        - roleName
+        - username
+    UserGetDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        username:
+          type: string
+        roleName:
+          type: string
+          enum:
+            - ROLE_ADMIN
+            - ROLE_USER
+    TransferAttributesDto:
+      type: object
+      properties:
+        senderCardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+        recipientCardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+        transferAmount:
+          type: number
+      required:
+        - recipientCardNumber
+        - senderCardNumber
+        - transferAmount
+    ChangeCardStatusDto:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+      required:
+        - cardNumber
+    Pageable:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+        sort:
+          type: array
+          items:
+            type: string
+    CardGetForUserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: string
+        owner:
+          type: string
+        validityPeriod:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+            - ACTIVATED
+            - BLOCKED
+            - EXPIRED
+        balance:
+          type: number
+    BalanceRequestDto:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{4}'
+      required:
+        - cardNumber
+    BalanceGetDto:
+      type: object
+      properties:
+        balance:
+          type: number
+    DeleteCardDto:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+          minLength: 1
+          pattern: '\d{16}'
+      required:
+        - cardNumber
+  securitySchemes:
+    bearerAuth:
+      type: http
+      name: bearerAuth
+      scheme: bearer
+      bearerFormat: JWT
