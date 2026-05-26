@@ -33,9 +33,9 @@ public class JwtUtils {
         final SecretKey key = Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes());
 
         return Jwts.parser()
-                .verifyWith(key) // Новое название для setSigningKey
+                .verifyWith(key)
                 .build()
-                .parseSignedClaims(token) // Используйте parseSignedClaims для подписанных JWT
+                .parseSignedClaims(token)
                 .getPayload();
     }
 }

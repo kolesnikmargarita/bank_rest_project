@@ -18,7 +18,7 @@ public class AuthUtils {
             return bearerString.substring(PREFIX.length());
         }
 
-        log.warn("В запросе по пути {} [{}] не был найден Bearer-токен", request.getMethod(), request.getRequestURI());
+        log.warn("No bearer token found in request at path  {} [{}]", request.getMethod(), request.getRequestURI());
         return null;
     }
 }

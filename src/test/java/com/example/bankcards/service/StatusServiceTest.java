@@ -3,13 +3,11 @@ package com.example.bankcards.service;
 import com.example.bankcards.entity.Status;
 import com.example.bankcards.entity.StatusEnum;
 import com.example.bankcards.repository.StatusRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class StatusServiceTest {
